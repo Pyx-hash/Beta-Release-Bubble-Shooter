@@ -17,7 +17,7 @@
 </body>
 </html>
 <script>
-   (function () {
+  (function () {
     const monitor = document.getElementById("monitor");
 
     // --- Device Resolution ---
@@ -44,33 +44,35 @@
     }
     requestAnimationFrame(fpsLoop);
 
-    // --- Ping Measurement using Image (works in browser) ---
+    // --- Real-Time Ping Measurement ---
     let currentPing = 0;
 
-    function checkPing() {
-        return new Promise((resolve) => {
-            const img = new Image();
+    async function pingLoop() {
+        while (true) {
             const start = performance.now();
-            // Use a small public image that allows cross-origin requests
-            img.src = "https://upload.wikimedia.org/wikipedia/commons/3/3c/Transparent.gif?cache=" + start;
-            img.onload = () => {
+            try {
+                await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.src = "https://upload.wikimedia.org/wikipedia/commons/3/3c/Transparent.gif?cache=" + Math.random();
+                    img.onload = () => resolve();
+                    img.onerror = () => resolve(); // treat error as success for ping measurement
+                });
                 const end = performance.now();
                 currentPing = Math.round(end - start);
-                resolve();
-            };
-            img.onerror = () => {
-                currentPing = 0; // fallback if image fails
-                resolve();
-            };
-        });
+            } catch {
+                currentPing = 0;
+            }
+            // Small delay to avoid hammering the server too much
+            await new Promise(r => setTimeout(r, 200));
+        }
     }
 
-    setInterval(checkPing, 500);
+    pingLoop();
 
     // --- Update resolution dynamically on resize ---
     window.addEventListener("resize", () => {
         monitor.textContent = `FPS: ${fps} | Ping: ${currentPing} ms | Resolution: ${updateResolution()}`;
     });
 })();
-
 </script>
+
