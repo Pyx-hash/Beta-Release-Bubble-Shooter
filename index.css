@@ -10,3 +10,15 @@ div {
     border-radius: 50px;
     border: 3px green;
 }
+#monitor {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 6px 10px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #00ffaa;
+    font-family: monospace;
+    font-size: 14px;
+    border-radius: 9px;
+    z-index: 99999;
+}

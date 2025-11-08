@@ -5,11 +5,62 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index.css"/>
     <script src="app.js" type="text/javascript"></script>
+    <script src="real-time_monitor.js" type="text/javascript"></script>
     <title>Document</title>
 </head>
 <body>
     <div>
-        <canvas style="margin-left: 30%;" id="viewport" width="628" height="628"></canvas>
+        <canvas style="margin-left: 30%;" id="viewport" width="628" height="628"></canvas> 
+            <div id="monitor">FPS: 0 | Ping: ... | Resolution: ...</div>    
     </div>
+    
 </body>
 </html>
+<script>
+   (function () {
+    const monitor = document.getElementById("monitor");
+
+    // --- Device Resolution ---
+    function updateResolution() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        return `${width}x${height}`;
+    }
+
+    // --- FPS Measurement ---
+    let frameCount = 0;
+    let lastTime = performance.now();
+    let fps = 0;
+
+    function fpsLoop(now) {
+        frameCount++;
+        if (now - lastTime >= 1000) {
+            fps = frameCount;
+            frameCount = 0;
+            lastTime = now;
+        }
+        monitor.textContent = `FPS: ${fps} | Ping: ${currentPing} ms | Resolution: ${updateResolution()}`;
+        requestAnimationFrame(fpsLoop);
+    }
+    requestAnimationFrame(fpsLoop);
+
+    // --- Ping Measurement ---
+    let currentPing = 0;
+    async function checkPing() {
+        const start = performance.now();
+        try {
+            await fetch("https://www.google.com/favicon.ico", { method: "HEAD", cache: "no-store" });
+            const end = performance.now();
+            currentPing = Math.round(end - start);
+        } catch (err) {
+            currentPing = "Offline";
+        }
+    }
+    setInterval(checkPing, 500);
+
+    // --- Update resolution dynamically on resize ---
+    window.addEventListener("resize", () => {
+        monitor.textContent = `FPS: ${fps} | Ping: ${currentPing} ms | Resolution: ${updateResolution()}`;
+    });
+})();
+</script>
